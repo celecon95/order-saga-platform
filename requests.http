@@ -1,0 +1,56 @@
+### IntelliJ HTTP Client: click the green arrow next to each request.
+### After each POST, wait ~2 seconds, then run the matching GET.
+
+### 1) Happy path -> CONFIRMED
+POST http://localhost:8081/orders
+Content-Type: application/json
+
+{ "customerId": "C-1", "productId": "P-100", "quantity": 2, "amount": 199.99 }
+
+> {% client.global.set("happyId", response.body.id); %}
+
+###
+GET http://localhost:8081/orders/{{happyId}}
+
+###
+GET http://localhost:8083/payments/{{happyId}}
+
+###
+GET http://localhost:8082/stock/P-100
+
+
+### 2) Out of stock -> CANCELLED (InventoryRejected, no payment attempted)
+POST http://localhost:8081/orders
+Content-Type: application/json
+
+{ "customerId": "C-2", "productId": "P-200", "quantity": 1, "amount": 50.00 }
+
+> {% client.global.set("noStockId", response.body.id); %}
+
+###
+GET http://localhost:8081/orders/{{noStockId}}
+
+
+### 3) Payment declined -> CANCELLED, and stock is released (compensation)
+GET http://localhost:8082/stock/P-300
+
+###
+POST http://localhost:8081/orders
+Content-Type: application/json
+
+{ "customerId": "C-3", "productId": "P-300", "quantity": 5, "amount": 5000.00 }
+
+> {% client.global.set("declinedId", response.body.id); %}
+
+###
+GET http://localhost:8081/orders/{{declinedId}}
+
+### Stock should be back to the value you saw before the POST
+GET http://localhost:8082/stock/P-300
+
+
+### 4) Validation error -> 400
+POST http://localhost:8081/orders
+Content-Type: application/json
+
+{ "customerId": "", "productId": "P-100", "quantity": 0, "amount": -1 }

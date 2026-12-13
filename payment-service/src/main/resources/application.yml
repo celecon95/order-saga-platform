@@ -1,0 +1,35 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: payment-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/paymentdb
+    username: shop
+    password: shop
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate.jdbc.time_zone: UTC
+    hibernate:
+      ddl-auto: none
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      acks: all
+    consumer:
+      group-id: payment-service
+      auto-offset-reset: earliest
+
+shop:
+  outbox:
+    poll-interval-ms: 500
+  payment:
+    approval-limit: 1000    # orders above this amount are declined -> compensation
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
