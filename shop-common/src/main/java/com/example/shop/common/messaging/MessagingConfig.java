@@ -31,4 +31,19 @@ public class MessagingConfig {
     NewTopic paymentEventsTopic() {
         return TopicBuilder.name(Topics.PAYMENT_EVENTS).partitions(PARTITIONS).replicas(1).build();
     }
+
+    @Bean
+    NewTopic orderEventsDlt() {
+        return TopicBuilder.name(Topics.ORDER_EVENTS + KafkaErrorConfig.DLT_SUFFIX).partitions(1).replicas(1).build();
+    }
+
+    @Bean
+    NewTopic inventoryEventsDlt() {
+        return TopicBuilder.name(Topics.INVENTORY_EVENTS + KafkaErrorConfig.DLT_SUFFIX).partitions(1).replicas(1).build();
+    }
+
+    @Bean
+    NewTopic paymentEventsDlt() {
+        return TopicBuilder.name(Topics.PAYMENT_EVENTS + KafkaErrorConfig.DLT_SUFFIX).partitions(1).replicas(1).build();
+    }
 }

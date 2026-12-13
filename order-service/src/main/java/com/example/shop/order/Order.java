@@ -50,6 +50,9 @@ public class Order {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @Column(name = "idempotency_key")
+    private String idempotencyKey;
+
     @Version
     private long version;
 
@@ -68,8 +71,18 @@ public class Order {
         this.updatedAt = this.createdAt;
     }
 
-    public static Order place(String customerId, String productId, int quantity, BigDecimal amount) {
-        return new Order(UUID.randomUUID(), customerId, productId, quantity, amount);
+    public static Order place(String customerId, String productId, int quantity, BigDecimal amount, String idempotencyKey) {
+        Order order = new Order(UUID.randomUUID(), customerId, productId, quantity, amount);
+        order.idempotencyKey = idempotencyKey;
+        return order;
+    }
+
+    /** Same key must mean the same request. */
+    public boolean matches(String customerId, String productId, int quantity, BigDecimal amount) {
+        return this.customerId.equals(customerId)
+                && this.productId.equals(productId)
+                && this.quantity == quantity
+                && this.amount.compareTo(amount) == 0;
     }
 
     /** @return true if the state changed */

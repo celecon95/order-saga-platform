@@ -15,7 +15,7 @@ import java.util.UUID;
 @Table(name = "payment")
 public class Payment {
 
-    public enum Status { COMPLETED, FAILED }
+    public enum Status { COMPLETED, FAILED, CANCELLED, REFUNDED }
 
     @Id
     @Column(name = "order_id")
@@ -55,6 +55,21 @@ public class Payment {
 
     public static Payment failed(UUID orderId, String customerId, BigDecimal amount, String reason) {
         return new Payment(orderId, customerId, amount, Status.FAILED, reason);
+    }
+
+    /** Order was cancelled before we charged: this row blocks any late InventoryReserved. */
+    public static Payment cancelled(UUID orderId, String customerId, BigDecimal amount, String reason) {
+        return new Payment(orderId, customerId, amount, Status.CANCELLED, reason);
+    }
+
+    /** @return true if money was actually returned */
+    public boolean refund(String reason) {
+        if (status != Status.COMPLETED) {
+            return false;
+        }
+        status = Status.REFUNDED;
+        this.reason = reason;
+        return true;
     }
 
     public UUID getOrderId() {

@@ -13,5 +13,6 @@ class EventTypesTest {
         assertThat(EventTypes.INVENTORY_REJECTED).isEqualTo(InventoryRejected.class.getSimpleName());
         assertThat(EventTypes.PAYMENT_COMPLETED).isEqualTo(PaymentCompleted.class.getSimpleName());
         assertThat(EventTypes.PAYMENT_FAILED).isEqualTo(PaymentFailed.class.getSimpleName());
+        assertThat(EventTypes.ORDER_CANCELLED).isEqualTo(OrderCancelled.class.getSimpleName());
     }
 }

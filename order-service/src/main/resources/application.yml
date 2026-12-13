@@ -25,6 +25,9 @@ spring:
 shop:
   outbox:
     poll-interval-ms: 500
+  saga:
+    timeout-seconds: 120              # short for the demo; real systems: minutes to hours
+    timeout-check-interval-ms: 30000
 
 management:
   endpoints:

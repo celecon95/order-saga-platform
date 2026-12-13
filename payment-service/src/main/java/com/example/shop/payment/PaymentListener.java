@@ -16,7 +16,7 @@ public class PaymentListener {
         this.codec = codec;
     }
 
-    @KafkaListener(topics = Topics.INVENTORY_EVENTS)
+    @KafkaListener(topics = {Topics.INVENTORY_EVENTS, Topics.ORDER_EVENTS})
     public void onMessage(String message) {
         service.on(codec.read(message));
     }

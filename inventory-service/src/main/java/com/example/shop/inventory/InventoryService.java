@@ -24,7 +24,8 @@ public class InventoryService {
 
     private static final Logger log = LoggerFactory.getLogger(InventoryService.class);
 
-    private static final Set<String> HANDLED = Set.of(EventTypes.ORDER_CREATED, EventTypes.PAYMENT_FAILED);
+    private static final Set<String> HANDLED = Set.of(
+            EventTypes.ORDER_CREATED, EventTypes.PAYMENT_FAILED, EventTypes.ORDER_CANCELLED);
 
     private final StockRepository stock;
     private final ReservationRepository reservations;
@@ -52,7 +53,7 @@ public class InventoryService {
         }
         switch (event.eventType()) {
             case EventTypes.ORDER_CREATED -> reserve(codec.payload(event, OrderCreated.class));
-            case EventTypes.PAYMENT_FAILED -> release(event.orderId());
+            case EventTypes.PAYMENT_FAILED, EventTypes.ORDER_CANCELLED -> release(event.orderId());
             default -> { }
         }
     }

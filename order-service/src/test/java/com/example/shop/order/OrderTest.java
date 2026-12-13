@@ -9,7 +9,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class OrderTest {
 
     private Order newOrder() {
-        return Order.place("C-1", "P-100", 2, new BigDecimal("50.00"));
+        return Order.place("C-1", "P-100", 2, new BigDecimal("50.00"), null);
     }
 
     @Test
